@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bgSky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0b6ee8" />
+      <stop offset="62%" stop-color="#3ba8f7" />
+      <stop offset="100%" stop-color="#4e9c1c" />
+    </linearGradient>
+    <linearGradient id="goldBorder" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fde047" />
+      <stop offset="100%" stop-color="#f59e0b" />
+    </linearGradient>
+    <linearGradient id="tukCanopy" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#22d3ee" />
+      <stop offset="50%" stop-color="#4ade80" />
+      <stop offset="100%" stop-color="#fde047" />
+    </linearGradient>
+  </defs>
+
+  <rect width="512" height="512" rx="96" fill="url(#bgSky)" />
+  <circle cx="395" cy="112" r="54" fill="#fef08a" opacity="0.45" />
+  <circle cx="395" cy="112" r="32" fill="#ffffff" />
+
+  <!-- Road Perspective -->
+  <polygon points="150,310 362,310 472,512 40,512" fill="#474147" />
+  <line x1="256" y1="322" x2="256" y2="495" stroke="#f8fafc" stroke-width="14" stroke-dasharray="34 26" stroke-linecap="round" />
+
+  <!-- Stylized Thai Tuk-Tuk Silhouette Front View -->
+  <g transform="translate(256, 268)">
+    <!-- Rear Tires -->
+    <rect x="-112" y="34" width="38" height="72" rx="12" fill="#18181b" />
+    <rect x="74" y="34" width="38" height="72" rx="12" fill="#18181b" />
+    <!-- Red Footboard -->
+    <rect x="-92" y="54" width="184" height="22" rx="8" fill="#e0483e" />
+    <!-- Cyan Body Cowling -->
+    <rect x="-82" y="-12" width="164" height="74" rx="18" fill="#1fd4e8" stroke="#0f172a" stroke-width="6" />
+    <!-- Yellow Windshield Frame & Glass -->
+    <rect x="-66" y="-82" width="132" height="74" rx="12" fill="#bae6fd" stroke="#facc15" stroke-width="12" />
+    <!-- Roof Canopy -->
+    <path d="M-86 -78 Q0 -128 86 -78 L76 -54 Q0 -88 -76 -54 Z" fill="url(#tukCanopy)" stroke="#0f172a" stroke-width="6" />
+    <!-- Green TAXI Sign -->
+    <rect x="-36" y="-128" width="72" height="26" rx="7" fill="#22c55e" stroke="#052e16" stroke-width="5" />
+    <!-- Headlight & Turn Signals -->
+    <circle cx="0" cy="24" r="22" fill="#fef08a" stroke="#f1f5f9" stroke-width="7" />
+    <circle cx="-54" cy="24" r="11" fill="#fef08a" />
+    <circle cx="54" cy="24" r="11" fill="#fef08a" />
+    <!-- Front Mudguard & Tire -->
+    <rect x="-24" y="64" width="48" height="62" rx="16" fill="#18181b" />
+    <circle cx="0" cy="95" r="12" fill="#18cb5c" />
+    <path d="M-32 68 Q0 44 32 68" fill="none" stroke="#1fd4e8" stroke-width="12" stroke-linecap="round" />
+  </g>
+
+  <rect x="10" y="10" width="492" height="492" rx="88" fill="none" stroke="url(#goldBorder)" stroke-width="14" />
+</svg>

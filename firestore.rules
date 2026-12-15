@@ -1,0 +1,321 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidGarageItemList(items) {
+      return items is list
+        && items.size() <= 16
+        && items.hasOnly(['kratip', 'speakers', 'siren', 'amulet', 'side_mirrors', 'nitro', 'cap_rainbow', 'cap_yellow', 'cap_black', 'glasses_black', 'glasses_orange', 'glasses_clear', 'glasses_blue', 'doll_1', 'doll_2', 'doll_3']);
+    }
+
+    function isValidHexColor(val) {
+      return val is int && val >= 0 && val <= 16777215;
+    }
+
+    function isValidPaintConfig(cfg) {
+      return cfg is map
+        && cfg.keys().hasAll(['body', 'roof', 'trim', 'seat', 'wheels', 'underglow'])
+        && cfg.keys().hasOnly(['body', 'roof', 'trim', 'seat', 'wheels', 'underglow'])
+        && isValidHexColor(cfg.body)
+        && isValidHexColor(cfg.roof)
+        && isValidHexColor(cfg.trim)
+        && isValidHexColor(cfg.seat)
+        && isValidHexColor(cfg.wheels)
+        && isValidHexColor(cfg.underglow);
+    }
+
+    function isValidUserProfile(data) {
+      return data.keys().hasAll(['uid', 'email', 'displayName', 'bestScore', 'totalRuns', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'email', 'displayName', 'nickname', 'photoURL', 'bestScore', 'totalRuns', 'coins', 'ownedItems', 'equippedItems', 'bombCount', 'paintConfig', 'createdAt', 'updatedAt'])
+        && data.uid is string && isValidId(data.uid) && data.uid == request.auth.uid
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 160
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 64
+        && (!('nickname' in data) || (data.nickname is string && data.nickname.size() >= 2 && data.nickname.size() <= 20 && data.nickname.matches('^[a-zA-Z0-9 _\\-]+$')))
+        && (!('photoURL' in data) || (data.photoURL is string && data.photoURL.size() <= 512))
+        && data.bestScore is number && data.bestScore >= 0 && data.bestScore <= 10000000
+        && data.totalRuns is number && data.totalRuns >= 0 && data.totalRuns <= 1000000
+        && (!('coins' in data) || (data.coins is int && data.coins >= 0 && data.coins <= 10000000))
+        && (!('ownedItems' in data) || isValidGarageItemList(data.ownedItems))
+        && (!('equippedItems' in data) || isValidGarageItemList(data.equippedItems))
+        && (!('equippedItems' in data) || !('ownedItems' in data) || data.ownedItems.hasAll(data.equippedItems))
+        && (!('bombCount' in data) || (data.bombCount is int && data.bombCount >= 0 && data.bombCount <= 10))
+        && (!('paintConfig' in data) || isValidPaintConfig(data.paintConfig))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidNicknameClaim(data) {
+      return data.keys().hasAll(['uid', 'nickname', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'nickname', 'createdAt', 'updatedAt'])
+        && data.uid is string && isValidId(data.uid) && data.uid == request.auth.uid
+        && data.nickname is string && data.nickname.size() >= 2 && data.nickname.size() <= 20 && data.nickname.matches('^[a-zA-Z0-9 _\\-]+$')
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidLeaderboardEntry(data) {
+      return data.keys().hasAll(['uid', 'playerName', 'score', 'distanceMeters', 'maxDriftCombo', 'gatesCleared', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'playerName', 'photoURL', 'score', 'distanceMeters', 'maxDriftCombo', 'gatesCleared', 'createdAt', 'updatedAt'])
+        && data.uid is string && isValidId(data.uid) && data.uid == request.auth.uid
+        && data.playerName is string && data.playerName.size() >= 1 && data.playerName.size() <= 48
+        && (!('photoURL' in data) || (data.photoURL is string && data.photoURL.size() <= 512))
+        && data.score is number && data.score >= 0 && data.score <= 10000000
+        && data.distanceMeters is number && data.distanceMeters >= 0 && data.distanceMeters <= 10000000
+        && data.maxDriftCombo is number && data.maxDriftCombo >= 0 && data.maxDriftCombo <= 100000
+        && data.gatesCleared is number && data.gatesCleared >= 0 && data.gatesCleared <= 100000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidStageList(stages) {
+      return stages is list
+        && stages.size() == 4
+        && stages[0] is int && stages[0] >= 1 && stages[0] <= 8
+        && stages[1] is int && stages[1] >= 1 && stages[1] <= 8
+        && stages[2] is int && stages[2] >= 1 && stages[2] <= 8
+        && stages[3] is int && stages[3] >= 1 && stages[3] <= 8;
+    }
+
+    function isValidMpRoom(data) {
+      return data.keys().hasAll([
+          'roomId', 'code', 'name', 'visibility', 'hostId', 'hostName',
+          'phase', 'selectedStages', 'currentStageIndex', 'countdownEndsAt',
+          'stageStartedAt', 'playerCount', 'humanCount', 'botCount',
+          'lastHeartbeatAt', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'roomId', 'code', 'name', 'visibility', 'hostId', 'hostName',
+          'phase', 'selectedStages', 'currentStageIndex', 'countdownEndsAt',
+          'stageStartedAt', 'playerCount', 'humanCount', 'botCount',
+          'lastHeartbeatAt', 'immortalMode', 'createdAt', 'updatedAt'
+        ])
+        && data.roomId is string && data.roomId.size() >= 4 && data.roomId.size() <= 16 && data.roomId.matches('^[A-Z0-9]+$')
+        && data.code is string && data.code == data.roomId
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 40
+        && data.visibility in ['public', 'private']
+        && data.hostId is string && isValidId(data.hostId)
+        && data.hostName is string && data.hostName.size() >= 1 && data.hostName.size() <= 32
+        && data.phase in ['waiting', 'countdown', 'racing', 'stage_results', 'tournament_over']
+        && isValidStageList(data.selectedStages)
+        && data.currentStageIndex is int && data.currentStageIndex >= 0 && data.currentStageIndex <= 3
+        && data.countdownEndsAt is number && data.countdownEndsAt >= 0
+        && data.stageStartedAt is number && data.stageStartedAt >= 0
+        && data.playerCount is int && data.playerCount >= 0 && data.playerCount <= 8
+        && data.humanCount is int && data.humanCount >= 0 && data.humanCount <= 8
+        && data.botCount is int && data.botCount >= 0 && data.botCount <= 7
+        && data.lastHeartbeatAt is number && data.lastHeartbeatAt >= 0
+        && (!('immortalMode' in data) || data.immortalMode is bool)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidMpRacer(data) {
+      return data.keys().hasAll([
+          'id', 'ownerUid', 'name', 'isBot', 'isHost', 'ready', 'countryCode',
+          'colorHex', 'slotIndex', 'connected', 'joinedAt', 'stageZ',
+          'laneOffset', 'yawAngle', 'rollAngle', 'speed', 'isDrifting',
+          'boostActive', 'stageScore', 'stageTime', 'stageFinished',
+          'stageCrashed', 'carriedScore', 'carriedTime', 'totalScore',
+          'totalTime', 'stagesCompleted', 'stageResults', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'ownerUid', 'name', 'isBot', 'isHost', 'ready', 'countryCode',
+          'colorHex', 'slotIndex', 'connected', 'joinedAt', 'stageZ',
+          'laneOffset', 'yawAngle', 'rollAngle', 'speed', 'isDrifting',
+          'boostActive', 'stageScore', 'stageTime', 'stageFinished',
+          'stageCrashed', 'carriedScore', 'carriedTime', 'totalScore',
+          'totalTime', 'stagesCompleted', 'stageResults', 'mountedPassengers',
+          'createdAt', 'updatedAt'
+        ])
+        && data.id is string && isValidId(data.id)
+        && data.ownerUid is string && isValidId(data.ownerUid)
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 32
+        && data.isBot is bool
+        && data.isHost is bool
+        && data.ready is bool
+        && data.countryCode is string && data.countryCode.size() >= 2 && data.countryCode.size() <= 4 && data.countryCode.matches('^[a-z]+$')
+        && data.colorHex is int && data.colorHex >= 0 && data.colorHex <= 16777215
+        && data.slotIndex is int && data.slotIndex >= 0 && data.slotIndex <= 7
+        && data.connected is bool
+        && data.joinedAt is number && data.joinedAt >= 0
+        && data.stageZ is number && data.stageZ >= 0 && data.stageZ <= 10000
+        && data.laneOffset is number && data.laneOffset >= -15 && data.laneOffset <= 15
+        && data.yawAngle is number && data.yawAngle >= -3.2 && data.yawAngle <= 3.2
+        && data.rollAngle is number && data.rollAngle >= -3.2 && data.rollAngle <= 3.2
+        && data.speed is number && data.speed >= 0 && data.speed <= 120
+        && data.isDrifting is bool
+        && data.boostActive is bool
+        && data.stageScore is int && data.stageScore >= 0 && data.stageScore <= 10000000
+        && data.stageTime is number && data.stageTime >= 0 && data.stageTime <= 7200
+        && data.stageFinished is bool
+        && data.stageCrashed is bool
+        && data.carriedScore is int && data.carriedScore >= 0 && data.carriedScore <= 40000000
+        && data.carriedTime is number && data.carriedTime >= 0 && data.carriedTime <= 28800
+        && data.totalScore is int && data.totalScore >= 0 && data.totalScore <= 50000000
+        && data.totalTime is number && data.totalTime >= 0 && data.totalTime <= 36000
+        && data.stagesCompleted is int && data.stagesCompleted >= 0 && data.stagesCompleted <= 4
+        && data.stageResults is list && data.stageResults.size() <= 4 && (data.stageResults.size() == 0 || data.stageResults[0] is map)
+        && (!('mountedPassengers' in data) || (data.mountedPassengers is list && data.mountedPassengers.size() <= 40 && (data.mountedPassengers.size() == 0 || (data.mountedPassengers[0] is string && data.mountedPassengers[0].size() <= 16))))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+      allow create: if isVerified() && isOwner(userId) && isValidId(userId)
+        && isValidUserProfile(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerified() && isOwner(userId) && isValidId(userId)
+        && isValidUserProfile(incoming())
+        && incoming().uid == existing().uid
+        && incoming().email == existing().email
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'nickname', 'photoURL', 'bestScore', 'totalRuns', 'coins', 'ownedItems', 'equippedItems', 'bombCount', 'paintConfig', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    match /nicknames/{nicknameId} {
+      allow get: if isValidId(nicknameId);
+      allow list: if false;
+      allow create: if isVerified() && isValidId(nicknameId)
+        && isValidNicknameClaim(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if false;
+      allow delete: if isVerified() && isValidId(nicknameId)
+        && resource != null
+        && existing().uid == request.auth.uid;
+    }
+
+    match /leaderboard/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || (resource != null && resource.data.score >= 0));
+      allow list: if resource.data.score >= 0;
+      allow create: if isVerified() && isOwner(userId) && isValidId(userId)
+        && isValidLeaderboardEntry(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerified() && isOwner(userId) && isValidId(userId)
+        && isValidLeaderboardEntry(incoming())
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().score >= existing().score
+        && incoming().diff(existing()).affectedKeys().hasOnly(['playerName', 'photoURL', 'score', 'distanceMeters', 'maxDriftCombo', 'gatesCleared', 'updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(userId);
+    }
+
+    match /mp_rooms/{roomCode} {
+      allow get: if isValidId(roomCode) && (resource == null || resource.data.visibility == 'public' || isSignedIn());
+      allow list: if resource.data.visibility == 'public';
+      allow create: if isVerified() && isValidId(roomCode)
+        && isValidMpRoom(incoming())
+        && incoming().roomId == roomCode
+        && incoming().hostId == request.auth.uid
+        && incoming().phase == 'waiting'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerified() && isValidId(roomCode)
+        && isValidMpRoom(incoming())
+        && incoming().roomId == existing().roomId
+        && incoming().code == existing().code
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Tier 1: Room Host controls match lifecycle, stages, immortal mode, bot counts, heartbeat, or host transfer
+          (existing().hostId == request.auth.uid
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'name', 'visibility', 'hostId', 'hostName', 'phase', 'selectedStages',
+              'currentStageIndex', 'countdownEndsAt', 'stageStartedAt',
+              'playerCount', 'humanCount', 'botCount', 'lastHeartbeatAt', 'immortalMode', 'updatedAt'
+            ])
+            && (incoming().hostId == existing().hostId || exists(/databases/$(database)/documents/mp_rooms/$(roomCode)/racers/$(incoming().hostId))))
+          ||
+          // Tier 2: Joining or leaving verified human racer updates room headcounts atomically
+          (incoming().hostId == existing().hostId
+            && incoming().diff(existing()).affectedKeys().hasOnly(['playerCount', 'humanCount', 'updatedAt'])
+            && (exists(/databases/$(database)/documents/mp_rooms/$(roomCode)/racers/$(request.auth.uid))
+              || existsAfter(/databases/$(database)/documents/mp_rooms/$(roomCode)/racers/$(request.auth.uid))))
+        );
+      allow delete: if isVerified() && isValidId(roomCode)
+        && resource != null
+        && existing().hostId == request.auth.uid;
+
+      match /racers/{racerId} {
+        allow get: if isValidId(roomCode) && isValidId(racerId)
+          && exists(/databases/$(database)/documents/mp_rooms/$(roomCode))
+          && (isSignedIn() || get(/databases/$(database)/documents/mp_rooms/$(roomCode)).data.visibility == 'public');
+        allow list: if isSignedIn() && exists(/databases/$(database)/documents/mp_rooms/$(roomCode));
+        allow create: if isVerified() && isValidId(roomCode) && isValidId(racerId)
+          && isValidMpRacer(incoming())
+          && incoming().id == racerId
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && existsAfter(/databases/$(database)/documents/mp_rooms/$(roomCode))
+          && (
+            (racerId == request.auth.uid && incoming().ownerUid == request.auth.uid && incoming().isBot == false)
+            ||
+            (incoming().isBot == true && incoming().ownerUid == request.auth.uid && get(/databases/$(database)/documents/mp_rooms/$(roomCode)).data.hostId == request.auth.uid)
+          );
+        allow update: if isVerified() && isValidId(roomCode) && isValidId(racerId)
+          && isValidMpRacer(incoming())
+          && incoming().id == existing().id
+          && incoming().ownerUid == existing().ownerUid
+          && incoming().isBot == existing().isBot
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/mp_rooms/$(roomCode))
+          && (
+            (existing().ownerUid == request.auth.uid
+              && incoming().diff(existing()).affectedKeys().hasOnly([
+                'name', 'ready', 'countryCode', 'connected', 'stageZ', 'laneOffset',
+                'yawAngle', 'rollAngle', 'speed', 'isDrifting', 'boostActive',
+                'stageScore', 'stageTime', 'stageFinished', 'stageCrashed',
+                'carriedScore', 'carriedTime', 'totalScore', 'totalTime',
+                'stagesCompleted', 'stageResults', 'mountedPassengers', 'updatedAt'
+              ]))
+            ||
+            (get(/databases/$(database)/documents/mp_rooms/$(roomCode)).data.hostId == request.auth.uid
+              && incoming().diff(existing()).affectedKeys().hasOnly([
+                'isHost', 'ready', 'stageZ', 'laneOffset', 'yawAngle', 'rollAngle',
+                'speed', 'isDrifting', 'boostActive', 'stageScore', 'stageTime',
+                'stageFinished', 'stageCrashed', 'carriedScore', 'carriedTime',
+                'totalScore', 'totalTime', 'stagesCompleted', 'stageResults', 'mountedPassengers', 'updatedAt'
+              ]))
+          );
+        allow delete: if isVerified() && isValidId(roomCode) && resource != null
+          && (existing().ownerUid == request.auth.uid || get(/databases/$(database)/documents/mp_rooms/$(roomCode)).data.hostId == request.auth.uid);
+      }
+    }
+  }
+}

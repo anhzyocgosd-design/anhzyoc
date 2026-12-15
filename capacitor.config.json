@@ -1,0 +1,10 @@
+{
+  "appId": "com.tuktukrally.drift",
+  "appName": "Tuk-Tuk Rally Drift",
+  "webDir": "dist",
+  "bundledWebRuntime": false,
+  "android": {
+    "backgroundColor": "#3ba8f7",
+    "allowMixedContent": false
+  }
+}

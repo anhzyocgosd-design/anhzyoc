@@ -1,0 +1,8 @@
+{
+  "name": "The Tuk-Tuk Rally Drift 0.1",
+  "description": "3D cel-shaded Thai Tuk-Tuk rally drift game with mobile touch controls, obstacles, pickups, and Gmail-connected leaderboard.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

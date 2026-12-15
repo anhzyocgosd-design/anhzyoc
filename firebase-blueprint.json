@@ -1,0 +1,436 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private player profile linked to Google authentication",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "nickname": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 20,
+          "pattern": "^[a-zA-Z0-9 _\\-]+$"
+        },
+        "photoURL": {
+          "type": "string",
+          "maxLength": 512
+        },
+        "bestScore": {
+          "type": "number"
+        },
+        "totalRuns": {
+          "type": "number"
+        },
+        "coins": {
+          "type": "integer",
+          "description": "Saved coin wallet balance for purchasing Garage items"
+        },
+        "ownedItems": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Owned Garage accessory IDs (including side_mirrors, nitro, doll_1..doll_3, and driver glasses)"
+        },
+        "equippedItems": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Equipped Garage accessory IDs (including side_mirrors, nitro, doll_1..doll_3, and driver glasses)"
+        },
+        "bombCount": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10,
+          "description": "Consumable obstacle-clearing bomb stock (0..10)"
+        },
+        "paintConfig": {
+          "type": "object",
+          "description": "Saved multi-part Tuk-Tuk paint and neon underglow hex colors",
+          "properties": {
+            "body": { "type": "integer", "minimum": 0, "maximum": 16777215 },
+            "roof": { "type": "integer", "minimum": 0, "maximum": 16777215 },
+            "trim": { "type": "integer", "minimum": 0, "maximum": 16777215 },
+            "seat": { "type": "integer", "minimum": 0, "maximum": 16777215 },
+            "wheels": { "type": "integer", "minimum": 0, "maximum": 16777215 },
+            "underglow": { "type": "integer", "minimum": 0, "maximum": 16777215 }
+          },
+          "required": ["body", "roof", "trim", "seat", "wheels", "underglow"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "displayName", "bestScore", "totalRuns", "createdAt", "updatedAt"]
+    },
+    "NicknameClaim": {
+      "title": "NicknameClaim",
+      "description": "Unique global nickname reservation keyed by normalized lowercase slug",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "nickname": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 20,
+          "pattern": "^[a-zA-Z0-9 _\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "nickname", "createdAt", "updatedAt"]
+    },
+    "LeaderboardEntry": {
+      "title": "LeaderboardEntry",
+      "description": "Public high-score entry for Tuk-Tuk Rally Drift (no raw email PII)",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "playerName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 48
+        },
+        "photoURL": {
+          "type": "string",
+          "maxLength": 512
+        },
+        "score": {
+          "type": "number"
+        },
+        "distanceMeters": {
+          "type": "number"
+        },
+        "maxDriftCombo": {
+          "type": "number"
+        },
+        "gatesCleared": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "playerName", "score", "distanceMeters", "maxDriftCombo", "gatesCleared", "createdAt", "updatedAt"]
+    },
+    "MultiplayerRoom": {
+      "title": "MultiplayerRoom",
+      "description": "Shared multiplayer rally room synced across all online players",
+      "type": "object",
+      "properties": {
+        "roomId": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 16,
+          "pattern": "^[A-Z0-9]+$"
+        },
+        "code": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 16,
+          "pattern": "^[A-Z0-9]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "visibility": {
+          "type": "string",
+          "enum": ["public", "private"]
+        },
+        "hostId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "hostName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "phase": {
+          "type": "string",
+          "enum": ["waiting", "countdown", "racing", "stage_results", "tournament_over"]
+        },
+        "selectedStages": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          }
+        },
+        "currentStageIndex": {
+          "type": "integer"
+        },
+        "countdownEndsAt": {
+          "type": "number"
+        },
+        "stageStartedAt": {
+          "type": "number"
+        },
+        "playerCount": {
+          "type": "integer"
+        },
+        "humanCount": {
+          "type": "integer"
+        },
+        "botCount": {
+          "type": "integer"
+        },
+        "lastHeartbeatAt": {
+          "type": "number"
+        },
+        "immortalMode": {
+          "type": "boolean",
+          "description": "When true, hitting obstacles knocks back and slows the Tuk-Tuk without losing hearts or crashing"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "roomId",
+        "code",
+        "name",
+        "visibility",
+        "hostId",
+        "hostName",
+        "phase",
+        "selectedStages",
+        "currentStageIndex",
+        "countdownEndsAt",
+        "stageStartedAt",
+        "playerCount",
+        "humanCount",
+        "botCount",
+        "lastHeartbeatAt",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "MultiplayerRacer": {
+      "title": "MultiplayerRacer",
+      "description": "Individual human or bot racer slot inside a multiplayer room",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "isBot": {
+          "type": "boolean"
+        },
+        "isHost": {
+          "type": "boolean"
+        },
+        "ready": {
+          "type": "boolean"
+        },
+        "countryCode": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 4,
+          "pattern": "^[a-z]+$"
+        },
+        "colorHex": {
+          "type": "integer"
+        },
+        "slotIndex": {
+          "type": "integer"
+        },
+        "connected": {
+          "type": "boolean"
+        },
+        "joinedAt": {
+          "type": "number"
+        },
+        "stageZ": {
+          "type": "number"
+        },
+        "laneOffset": {
+          "type": "number"
+        },
+        "yawAngle": {
+          "type": "number"
+        },
+        "rollAngle": {
+          "type": "number"
+        },
+        "speed": {
+          "type": "number"
+        },
+        "isDrifting": {
+          "type": "boolean"
+        },
+        "boostActive": {
+          "type": "boolean"
+        },
+        "stageScore": {
+          "type": "integer"
+        },
+        "stageTime": {
+          "type": "number"
+        },
+        "stageFinished": {
+          "type": "boolean"
+        },
+        "stageCrashed": {
+          "type": "boolean"
+        },
+        "carriedScore": {
+          "type": "integer"
+        },
+        "carriedTime": {
+          "type": "number"
+        },
+        "totalScore": {
+          "type": "integer"
+        },
+        "totalTime": {
+          "type": "number"
+        },
+        "stagesCompleted": {
+          "type": "integer"
+        },
+        "stageResults": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "mountedPassengers": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Accumulated obstacle passengers mounted on the Tuk-Tuk across all 4 tournament stages (max 40)"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "ownerUid",
+        "name",
+        "isBot",
+        "isHost",
+        "ready",
+        "countryCode",
+        "colorHex",
+        "slotIndex",
+        "connected",
+        "joinedAt",
+        "stageZ",
+        "laneOffset",
+        "yawAngle",
+        "rollAngle",
+        "speed",
+        "isDrifting",
+        "boostActive",
+        "stageScore",
+        "stageTime",
+        "stageFinished",
+        "stageCrashed",
+        "carriedScore",
+        "carriedTime",
+        "totalScore",
+        "totalTime",
+        "stagesCompleted",
+        "stageResults",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private player profile with email, unique nickname, and personal best stats, accessible only by owner"
+    },
+    "/nicknames/{nicknameId}": {
+      "schema": { "$ref": "#/entities/NicknameClaim" },
+      "description": "Unique nickname registry keyed by lowercase slug to prevent duplicate player nicknames"
+    },
+    "/leaderboard/{userId}": {
+      "schema": { "$ref": "#/entities/LeaderboardEntry" },
+      "description": "Public rally leaderboard storing one best score document per authenticated player"
+    },
+    "/mp_rooms/{roomCode}": {
+      "schema": { "$ref": "#/entities/MultiplayerRoom" },
+      "description": "Global multiplayer rally rooms shared across all connected online players"
+    },
+    "/mp_rooms/{roomCode}/racers/{racerId}": {
+      "schema": { "$ref": "#/entities/MultiplayerRacer" },
+      "description": "Racer slots (humans and bots) inside each multiplayer room"
+    }
+  }
+}
